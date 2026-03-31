@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FairRide Model Comparison</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-group">
+          <p class="eyebrow">FairRide</p>
+          <h1>Model Comparison</h1>
+        </div>
+
+        <div class="topbar-content">
+          <nav class="route-nav" aria-label="Primary">
+            <a id="review-link" class="route-link" href="/">Run Review</a>
+            <a class="route-link route-link-active" href="/compare.html">Compare Models</a>
+            <a id="matrix-link" class="route-link" href="/matrix.html">Model Matrix</a>
+          </nav>
+
+          <div class="toolbar compare-toolbar">
+            <label class="inline-field">
+              <span>Run Set</span>
+              <select id="run-group-select"></select>
+            </label>
+
+            <label class="inline-field">
+              <span>Model A</span>
+              <select id="model-a-select"></select>
+            </label>
+
+            <label class="inline-field">
+              <span>Model B</span>
+              <select id="model-b-select"></select>
+            </label>
+
+            <label class="inline-field search-field">
+              <span>Search</span>
+              <input id="search-box" type="search" placeholder="zone, service, comment..." />
+            </label>
+
+            <label class="inline-field">
+              <span>Order</span>
+              <select id="sort-select">
+                <option value="largest-gap">Largest rating gap</option>
+                <option value="largest-agent1-gap">Largest Agent 1 gap</option>
+                <option value="largest-agent2-gap">Largest Agent 2 gap</option>
+                <option value="highest-charge">Highest charge</option>
+                <option value="input-order">Input order</option>
+              </select>
+            </label>
+
+            <button id="open-prompts" class="action-button" type="button">Prompt Snapshot</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="run-overview">
+          <div class="overview-copy">
+            <p class="eyebrow">Two-Model Review</p>
+            <h2 id="hero-title">Select a run set</h2>
+            <p id="hero-subtitle" class="subcopy"></p>
+          </div>
+
+          <div class="metric-strip">
+            <article class="metric-tile">
+              <span>Rides</span>
+              <strong id="hero-count">0</strong>
+            </article>
+            <article class="metric-tile">
+              <span>Agent 1 Diff Rides</span>
+              <strong id="metric-agent1-diff">-</strong>
+            </article>
+            <article class="metric-tile">
+              <span>Agent 2 Diff Rides</span>
+              <strong id="metric-agent2-diff">-</strong>
+            </article>
+            <article class="metric-tile">
+              <span>Avg Gap</span>
+              <strong id="metric-avg-gap">-</strong>
+            </article>
+          </div>
+
+          <div class="run-meta-row">
+            <div id="run-meta" class="run-meta"></div>
+            <div id="delta-badges" class="delta-badges"></div>
+          </div>
+        </section>
+
+        <section class="compare-feed-panel">
+          <div class="section-head compare-feed-head">
+            <div>
+              <h3>Ride-by-Ride Comparison</h3>
+              <p class="muted">Same rides, same prompt version, two model outputs side by side.</p>
+            </div>
+            <p id="table-count" class="muted"></p>
+          </div>
+
+          <div id="compare-empty" class="empty-state" hidden>
+            This run set does not have two comparable model runs yet.
+          </div>
+
+          <div id="compare-feed" class="compare-feed"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="prompt-modal" class="modal" hidden>
+      <div class="modal-backdrop" id="close-prompts-backdrop"></div>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="prompt-modal-title">
+        <div class="modal-head">
+          <div>
+            <p class="eyebrow">Prompt Snapshot</p>
+            <h2 id="prompt-modal-title">Current Run Prompts</h2>
+          </div>
+          <button id="close-prompts" class="modal-close" type="button" aria-label="Close prompt snapshot">×</button>
+        </div>
+        <div id="prompt-sections" class="prompt-sections"></div>
+      </div>
+    </div>
+
+    <template id="ride-compare-template">
+      <article class="ride-compare-card">
+        <div class="ride-compare-head">
+          <div>
+            <p class="ride-compare-kicker"></p>
+            <h3 class="ride-compare-trip"></h3>
+            <p class="ride-compare-meta"></p>
+          </div>
+          <div class="ride-compare-gap"></div>
+        </div>
+
+        <div class="ride-compare-facts"></div>
+
+        <div class="ride-compare-columns">
+          <section class="model-column model-column-a">
+            <div class="model-column-head">
+              <h4 class="model-column-title"></h4>
+            </div>
+            <div class="model-agent-block">
+              <div class="model-agent-head">
+                <span class="model-agent-label">Agent 1</span>
+                <span class="rating-pill"></span>
+              </div>
+              <div class="model-agent-comment"></div>
+            </div>
+            <div class="model-agent-block">
+              <div class="model-agent-head">
+                <span class="model-agent-label">Agent 2</span>
+                <span class="rating-pill"></span>
+              </div>
+              <div class="model-agent-comment"></div>
+            </div>
+          </section>
+
+          <section class="model-column model-column-b">
+            <div class="model-column-head">
+              <h4 class="model-column-title"></h4>
+            </div>
+            <div class="model-agent-block">
+              <div class="model-agent-head">
+                <span class="model-agent-label">Agent 1</span>
+                <span class="rating-pill"></span>
+              </div>
+              <div class="model-agent-comment"></div>
+            </div>
+            <div class="model-agent-block">
+              <div class="model-agent-head">
+                <span class="model-agent-label">Agent 2</span>
+                <span class="rating-pill"></span>
+              </div>
+              <div class="model-agent-comment"></div>
+            </div>
+          </section>
+        </div>
+      </article>
+    </template>
+
+    <script src="/compare.js" type="module"></script>
+  </body>
+</html>
